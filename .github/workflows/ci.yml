@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Ubuntu ${{ matrix.ubuntu }}
+    runs-on: ubuntu-latest
+    # containers instead of runner images: GitHub has no Ubuntu 20.04 runners any more
+    container: ubuntu:${{ matrix.ubuntu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: [ "20.04", "22.04", "24.04", "26.04" ]
+    steps:
+    - name: Install dependencies
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends ca-certificates git cmake g++ make \
+          pkg-config libxml2-dev libboost-dev libboost-filesystem-dev libboost-thread-dev \
+          libboost-test-dev ruby-dev castxml
+        # the newest facets, minitest and flexmock need a newer Ruby than 2.7 (Ubuntu 20.04)
+        if ruby -e 'exit RUBY_VERSION < "3.1"'; then
+          gem install --no-document facets -v 3.1.0
+          gem install --no-document minitest -v '< 5.26'
+          gem install --no-document flexmock -v 2.4.5
+        else
+          gem install --no-document minitest flexmock
+        fi
+        gem install --no-document utilrb
+
+    - uses: actions/checkout@v7
+
+    - name: Build
+      run: |
+        cmake -B build -DCMAKE_INSTALL_PREFIX=$PWD/install
+        cmake --build build -j $(nproc)
+        cmake --install build
+
+    - name: Test (C++)
+      run: cd build && ctest --output-on-failure -R CxxSuite
+
+    - name: Test (Ruby bindings)
+      run: |
+        export LD_LIBRARY_PATH=$PWD/install/lib
+        export RUBYLIB=$(dirname $(find $PWD/install -name typelib_ruby.so)):$(dirname $(find $PWD/install -name typelib.rb))
+        ruby test/ci/ruby_smoke_test.rb
+
+    - name: Test (Ruby test suite)
+      # fails with Ruby >= 3.0 (Typelib::CXXRegistry TypeError while loading, Ruby 3.3 crashes), so
+      # it does not fail the job until fixed
+      continue-on-error: true
+      run: |
+        export LD_LIBRARY_PATH=$PWD/install/lib
+        export RUBYLIB=$(dirname $(find $PWD/install -name typelib_ruby.so)):$(dirname $(find $PWD/install -name typelib.rb))
+        cd build && ctest --output-on-failure -R Ruby

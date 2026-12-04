@@ -75,9 +75,9 @@ INCLUDE_DIRECTORIES(BEFORE ${CMAKE_BINARY_DIR})
 
 option(BUILD_TESTS "Whether tests need to be built" ON)
 if (BUILD_TESTS)
-    FIND_PACKAGE(Boost COMPONENTS unit_test_framework system filesystem thread)
+    FIND_PACKAGE(Boost COMPONENTS unit_test_framework filesystem thread)
 else()
-    FIND_PACKAGE(Boost COMPONENTS system filesystem thread)
+    FIND_PACKAGE(Boost COMPONENTS filesystem thread)
 endif()
 
 IF(NOT Boost_FOUND)

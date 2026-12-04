@@ -167,7 +167,7 @@ bool Vector::erase(void* ptr, Value v) const
     size_t   element_size  = element_t.getSize();
     size_t   element_count = getElementCount(vector_ptr);
 
-    uint8_t* base_ptr = &(*vector_ptr)[0];
+    uint8_t* base_ptr = vector_ptr->data();
 
     for (size_t i = 0; i < element_count; ++i)
     {
@@ -206,8 +206,8 @@ bool Vector::compare(void* ptr, void* other) const
     if (element_count != getElementCount(b_ptr))
         return false;
 
-    uint8_t* base_a = &(*a_ptr)[0];
-    uint8_t* base_b = &(*b_ptr)[0];
+    uint8_t* base_a = a_ptr->data();
+    uint8_t* base_b = b_ptr->data();
     for (size_t i = 0; i < element_count; ++i)
     {
         /// !!! We don't use element_layout here as comparing requires a
@@ -237,8 +237,8 @@ void Vector::copy(std::vector<uint8_t>* dst_ptr, size_t dst_idx, std::vector<uin
 {
     Type const& element_t = getIndirection();
     size_t element_size = element_t.getSize();
-    uint8_t* base_src = &(*src_ptr)[src_idx * element_size];
-    uint8_t* base_dst = &(*dst_ptr)[dst_idx * element_size];
+    uint8_t* base_src = src_ptr->data() + src_idx * element_size;
+    uint8_t* base_dst = dst_ptr->data() + dst_idx * element_size;
     if (isElementMemcpy())
     {
         if (dst_ptr == src_ptr)
@@ -262,7 +262,7 @@ bool Vector::visit(void* ptr, ValueVisitor& visitor) const
 {
     std::vector<uint8_t>* vector_ptr =
         reinterpret_cast< std::vector<uint8_t>* >(ptr);
-    uint8_t* base = &(*vector_ptr)[0];
+    uint8_t* base = vector_ptr->data();
     size_t   element_size  = getIndirection().getSize();
     size_t   element_count = getElementCount(vector_ptr);
     const Type &indirect(getIndirection());
@@ -282,7 +282,7 @@ void Vector::delete_if_impl(void* ptr, DeleteIfPredicate& pred) const
     Type const&  element_t = getIndirection();
     size_t   element_size  = element_t.getSize();
 
-    uint8_t* base = &(*vector_ptr)[0];
+    uint8_t* base = vector_ptr->data();
     for (size_t i = 0; i < element_count; )
     {
         uint8_t* element_ptr = base + i * element_size;
@@ -309,7 +309,7 @@ Container::MarshalOps::const_iterator Vector::dump(
     {
         // optimize a bit: do a huge memcpy if possible
         size_t size       = *(++it) * element_count;
-        stream.write(&(*vector_ptr)[0], size);
+        stream.write(vector_ptr->data(), size);
         return begin + 2;
     }
     else
@@ -342,7 +342,7 @@ Container::MarshalOps::const_iterator Vector::load(
     if (isElementMemcpy())
     {
         size_t size       = *(++it) * element_count;
-        stream.read(&(*vector_ptr)[0], size);
+        stream.read(vector_ptr->data(), size);
         return begin + 2;
     }
     else
@@ -481,8 +481,8 @@ Container::MarshalOps::const_iterator String::load(
 
     std::vector<uint8_t> buffer;
     buffer.resize(element_count);
-    stream.read(&buffer[0], element_count);
-    (*string_ptr).append(reinterpret_cast<const char*>(&buffer[0]), element_count);
+    stream.read(buffer.data(), element_count);
+    (*string_ptr).append(reinterpret_cast<const char*>(buffer.data()), element_count);
     return begin + 2;
 }
 void String::delete_if_impl(void* ptr, DeleteIfPredicate& pred) const
