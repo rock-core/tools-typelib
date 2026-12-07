@@ -388,8 +388,6 @@ module Typelib
             if parts = resolve_node_name_parts(id_or_node, cxx: true)
                 parts.map do |n|
                     n.gsub(/,\s*/, ", ")
-                     .gsub(/<::/, "< ::")
-                     .gsub(/>>/, "> >")
                 end.join("::")
             end
         end

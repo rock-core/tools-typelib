@@ -22,6 +22,7 @@ module CXXCommonTests
         if loader = Typelib::CXX::CXX_LOADERS[loader_name]
             @loader = loader
             @loader_name = name
+            @tlb_suffixes = [name]
             importer_options.merge!(options)
         else
             raise ArgumentError, "unknown loader #{loader_name}"
@@ -71,26 +72,26 @@ module CXXCommonTests
         Dir.glob(File.join(dir, "*.hh")) do |file|
             basename = File.basename(file, ".hh")
             prefix   = File.join(dir, basename)
+
             opaques  = "#{prefix}.opaques"
             tlb      = "#{prefix}.tlb"
-            next unless File.file?(tlb)
-            next unless File.file?(tlb)
 
             define_method "test_cxx_common_#{basename}" do
+                all = [opaques, tlb] + @tlb_suffixes.map { |n| "#{tlb}.#{n}" }
+                all = all.find_all { |n| File.file?(n) }
+                skip("disabled, no tlb file for this test") if all.empty?
+
                 reg = Typelib::Registry.new
                 reg.import(opaques, "tlb") if File.file?(opaques)
                 loader.load(reg, file, "c", importer_options)
 
-                importer_specific_tlb = "#{tlb}.#{loader_name}"
-                has_specific_tlb = File.file?(importer_specific_tlb)
-
-                expected = Typelib::Registry.from_xml(File.read(tlb))
-                assert_registry_match(expected, reg, require_equivalence: !has_specific_tlb)
-
-                if has_specific_tlb
-                    expected = Typelib::Registry.from_xml(File.read(importer_specific_tlb))
-                    assert_registry_match(expected, reg, require_equivalence: true)
+                expected = Typelib::Registry.new
+                all.each do |path|
+                    this_reg = Typelib::Registry.from_xml(File.read(path))
+                    expected.merge(this_reg)
                 end
+
+                assert_registry_match(expected, reg, require_equivalence: true)
             end
         end
     end
