@@ -206,9 +206,11 @@ require "typelib/metadata"
 
 require "typelib/registry"
 require "typelib/registry_export"
-require "typelib/cxx_registry"
 require "typelib/specializations"
 require "typelib_ruby"
+# After typelib_ruby: on Ruby >= 3, a subclass defined before the extension
+# sets Registry's allocator does not get that allocator
+require "typelib/cxx_registry"
 
 Typelib::Type.instance_variable_set :@metadata, Typelib::MetaData.new
 Typelib::IndirectType.instance_variable_set :@metadata, Typelib::MetaData.new
