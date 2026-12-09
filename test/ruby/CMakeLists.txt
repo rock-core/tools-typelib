@@ -5,7 +5,7 @@ file(COPY runner.in cxx_tlbgen.in
 file(RENAME ${CMAKE_CURRENT_BINARY_DIR}/runner.in ${CMAKE_CURRENT_BINARY_DIR}/runner)
 file(RENAME ${CMAKE_CURRENT_BINARY_DIR}/cxx_tlbgen.in ${CMAKE_CURRENT_BINARY_DIR}/cxx_tlbgen)
 
-file(GLOB_RECURSE testfiles RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/*.rb)
+file(GLOB testfiles RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/test_*.rb)
 foreach(test_file ${testfiles})
     set(test_requires "${test_requires}require '${test_file}';")
 endforeach()
