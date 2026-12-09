@@ -1,7 +1,10 @@
 #!/usr/bin/env ruby
 require "typelib"
 
-Process.setrlimit(:AS, 300 * 1024**2)
+# Relative to the current address space: Ruby >= 3.3 reserves a lot of it
+# at startup without using it
+vm_size = File.read("/proc/self/status")[/^VmSize:\s+(\d+) kB/, 1]
+Process.setrlimit(:AS, (Integer(vm_size) * 1024) + (300 * 1024**2))
 
 registry = Typelib::CXXRegistry.new
 
