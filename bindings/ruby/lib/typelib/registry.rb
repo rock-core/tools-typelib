@@ -147,9 +147,9 @@ module Typelib
         #   registry.import(args)
         #
         # See Registry#import
-        def self.import(*args)
+        def self.import(*args, **options)
             registry = Registry.new
-            registry.import(*args)
+            registry.import(*args, **options)
             registry
         end
 

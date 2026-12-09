@@ -83,7 +83,7 @@ module CXXCommonTests
 
                 reg = Typelib::Registry.new
                 reg.import(opaques, "tlb") if File.file?(opaques)
-                loader.load(reg, file, "c", importer_options)
+                loader.load(reg, file, "c", **importer_options)
 
                 expected = Typelib::Registry.new
                 all.each do |path|
