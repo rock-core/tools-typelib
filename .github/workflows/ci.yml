@@ -55,8 +55,8 @@ jobs:
     - name: Test (Ruby test suite)
       # fails with Ruby >= 3.0 (Typelib::CXXRegistry TypeError while loading, Ruby 3.3 crashes), so
       # it does not fail the job until fixed
-      continue-on-error: true
       run: |
+        export TYPELIB_CXX_LOADER=castxml
         export LD_LIBRARY_PATH=$PWD/install/lib
         export RUBYLIB=$(dirname $(find $PWD/install -name typelib_ruby.so)):$(dirname $(find $PWD/install -name typelib.rb))
         cd build && ctest --output-on-failure -R Ruby

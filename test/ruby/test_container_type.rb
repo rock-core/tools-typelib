@@ -97,6 +97,6 @@ describe Typelib::ContainerType do
         pid = Process.spawn(File.join(__dir__, "container_memory_leak_on_resize.rb"))
         _, status = Process.waitpid2(pid)
         assert status.success?, "the test script crashed, probably due "\
-            "to exceeding the 500MB memory limit. Are we leaking again ?"
+            "to exceeding the memory limit it sets. Are we leaking again ?"
     end
 end

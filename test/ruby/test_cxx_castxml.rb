@@ -10,6 +10,24 @@ module Typelib
 
         before do
             setup_loader "castxml"
+            output = `castxml --version`
+            unless (version_m = /castxml version (.*)/.match(output))
+                raise "cannot find castxml version " \
+                      "(castxml --version returned #{output})"
+            end
+            version = Gem::Version.new(version_m[1])
+
+            @tlb_suffixes = []
+
+            # Complete guess ... 0.2.0 is Ubuntu 20.04 and "old",
+            # 0.6.8 is Ubuntu 24.04 and "new"
+            #
+            # Refine as needed ...
+            if version < Gem::Version.new("0.3.0")
+                @tlb_suffixes << "castxml-old" << "castxml"
+            else
+                @tlb_suffixes << "castxml-new" << "castxml"
+            end
         end
 
         describe "file resolution" do
